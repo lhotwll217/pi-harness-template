@@ -10,5 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Components
 
+- **UI SDK for new components.** Build a component the app lacks on a
+  `@ui-sdk/react/<component>` entry, following
+  `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (resolved from the repository
+  root). Style it with Tailwind classes on the theme tokens in
+  `src/app/globals.css`; the app leaves `@ui-sdk/core/web.css` unimported.
 - **shadcn registry for the chat thread.** `message-scroller` and the other chat
   items come from `npx shadcn add <item>` into `src/components/ui/`.

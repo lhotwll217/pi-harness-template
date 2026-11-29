@@ -22,9 +22,10 @@ behavior: every action is one Gateway call.
 It is cut from Stitcher's `apps/web` (`d55847f`) and runs on Next.js 16 and the
 AI SDK's `useChat`. Stitcher's language-learning parts stay in Stitcher. The
 chat thread is shadcn's `message-scroller`, `message`, and `bubble`; the
-composer is the prompt input vendored from AI Elements; replies render as
-markdown through Streamdown. The licenses of the AI Elements, shadcn/ui, and
-Create Next App code the app carries are in `apps/web/THIRD_PARTY_NOTICES`.
+composer is UI SDK's Token Input (`apps/web/src/components/chat-composer.tsx`);
+replies render as markdown through Streamdown. `apps/web/AGENTS.md` says which
+library a new component builds on. The licenses of the AI Elements, shadcn/ui,
+and Create Next App code the app carries are in `apps/web/THIRD_PARTY_NOTICES`.
 
 ## Start it
 

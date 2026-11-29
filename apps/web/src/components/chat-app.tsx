@@ -3,16 +3,8 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { MessageSquareIcon, RefreshCwIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import {
-  PromptInput,
-  PromptInputBody,
-  PromptInputFooter,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputTools,
-  type PromptInputMessage,
-} from "@/components/ai-elements/prompt-input";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChatComposer } from "@/components/chat-composer";
 import { useGatewayEvents, type PageEvent } from "@/components/gateway-events";
 import { MessageResponse } from "@/components/message-response";
 import { ToolGroup } from "@/components/tool-group";
@@ -102,13 +94,14 @@ export function ChatApp({ chatId, title }: ChatAppProps) {
     if (event.kind === "resync" || (event.kind === "chat.changed" && event.chatId === chatId)) void load(true);
   }, [chatId, load]));
 
-  const submit = useCallback(({ text }: PromptInputMessage) => {
-    if (!text.trim() || transportBusy || foreignTurn) return;
+  const send = useCallback((text: string): boolean => {
+    if (!text.trim() || transportBusy || foreignTurn) return false;
     setInlineError(undefined);
     clearError();
-    // Not awaited: sendMessage settles when the reply ends, and PromptInput clears the draft
-    // only after this returns.
+    // Not awaited: sendMessage settles when the reply ends, and the composer clears the draft
+    // as soon as this returns.
     void sendMessage({ id: `message-${crypto.randomUUID()}`, role: "user", metadata: {}, parts: [{ type: "text", text }] });
+    return true;
   }, [clearError, foreignTurn, sendMessage, transportBusy]);
 
   const stopReply = useCallback(async () => {
@@ -124,11 +117,6 @@ export function ChatApp({ chatId, title }: ChatAppProps) {
   }, [chatId, foreignTurn, load, stop, transportBusy]);
 
   const busy = transportBusy || Boolean(foreignTurn);
-  // While a reply runs the submit button is Stop, so PromptInput's Enter handler would submit the
-  // form anyway; submit refuses the turn and PromptInput then clears the draft the owner typed.
-  const holdEnterWhileBusy = useCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (busy && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) event.preventDefault();
-  }, [busy]);
   const shownError = inlineError ?? chatError?.message;
   const lastMessage = messages.at(-1);
   const toolRunning = lastMessage?.role === "assistant"
@@ -205,20 +193,14 @@ export function ChatApp({ chatId, title }: ChatAppProps) {
               <Button aria-label="Retry loading" onClick={() => void load()} size="icon-xs" variant="ghost"><RefreshCwIcon /></Button>
             </div>
           )}
-          <PromptInput className="[&_[data-slot=input-group]]:rounded-3xl [&_[data-slot=input-group]]:bg-card [&_[data-slot=input-group]]:shadow-lg [&_[data-slot=input-group]]:shadow-black/5" onSubmit={submit}>
-            <PromptInputBody>
-              <PromptInputTextarea
-                aria-label="Message the agent"
-                disabled={booting || Boolean(foreignTurn)}
-                onKeyDown={holdEnterWhileBusy}
-                placeholder={foreignTurn ? RUNNING_ELSEWHERE : "Ask the agent…"}
-              />
-            </PromptInputBody>
-            <PromptInputFooter>
-              <PromptInputTools />
-              <PromptInputSubmit disabled={booting} onStop={() => void stopReply()} status={foreignTurn ? "streaming" : status} />
-            </PromptInputFooter>
-          </PromptInput>
+          <ChatComposer
+            disabled={booting}
+            locked={Boolean(foreignTurn)}
+            onSend={send}
+            onStop={() => void stopReply()}
+            placeholder={foreignTurn ? RUNNING_ELSEWHERE : "Ask the agent…"}
+            status={foreignTurn ? "streaming" : status}
+          />
         </div>
       </section>
     </main>
