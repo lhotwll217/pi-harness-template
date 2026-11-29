@@ -4,7 +4,6 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { MessageSquareIcon, RefreshCwIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {
   PromptInput,
   PromptInputBody,
@@ -15,9 +14,12 @@ import {
   type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
 import { useGatewayEvents, type PageEvent } from "@/components/gateway-events";
+import { MessageResponse } from "@/components/message-response";
 import { ToolGroup } from "@/components/tool-group";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Message, MessageContent } from "@/components/ui/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -160,8 +162,8 @@ export function ChatApp({ chatId, title }: ChatAppProps) {
                   <MessageScrollerContent aria-busy={busy} className="mx-auto w-full max-w-3xl gap-7 px-4 py-8 sm:px-6">
                     {messages.map((message, index) => (
                       <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
-                        <Message from={message.role}>
-                          <MessageContent className={cn(message.role === "assistant" && "w-full max-w-none text-[15px] leading-7")}>
+                        <Message align={message.role === "user" ? "end" : "start"}>
+                          <MessageContent className={cn(message.role === "assistant" && "text-[15px] leading-7")}>
                             {groupMessageParts(message.parts).map((group) => {
                               if (group.kind === "tools") return <ToolGroup calls={group.calls} key={group.id} />;
                               const { part, index: partIndex } = group;
@@ -169,7 +171,7 @@ export function ChatApp({ chatId, title }: ChatAppProps) {
                               if (part.type === "text") {
                                 return message.role === "assistant"
                                   ? <MessageResponse isAnimating={busy && index === messages.length - 1} key={key}>{part.text}</MessageResponse>
-                                  : <p className="whitespace-pre-wrap" key={key}>{part.text}</p>;
+                                  : <Bubble align="end" key={key} variant="muted"><BubbleContent className="whitespace-pre-wrap">{part.text}</BubbleContent></Bubble>;
                               }
                               if (part.type === "data-terminal" && part.data.status !== "completed") {
                                 return <p className="mt-2 text-xs text-muted-foreground" key={key}>{TERMINAL_NOTE[part.data.status]}</p>;

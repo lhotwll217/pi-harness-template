@@ -4,16 +4,15 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const app = fileURLToPath(new URL("..", import.meta.url));
-const elements = join(app, "src", "components", "ai-elements");
+const components = join(app, "src", "components");
 const notices = readFileSync(join(app, "THIRD_PARTY_NOTICES"), "utf8");
 
 describe("THIRD_PARTY_NOTICES", () => {
-  it("names every AI Elements file, which states that it was changed (Apache-2.0 §4b), with the license text", () => {
-    const files = readdirSync(elements).sort();
-    expect(files).toEqual(["message.tsx", "prompt-input.tsx"]);
-    for (const file of files) {
-      expect(notices).toContain(`src/components/ai-elements/${file}`);
-      expect(readFileSync(join(elements, file), "utf8")).toContain(
+  it("names every file derived from AI Elements, which states that it was changed (Apache-2.0 §4b), with the license text", () => {
+    expect(readdirSync(join(components, "ai-elements"))).toEqual(["prompt-input.tsx"]);
+    for (const file of ["message-response.tsx", "ai-elements/prompt-input.tsx"]) {
+      expect(notices).toContain(`src/components/${file}`);
+      expect(readFileSync(join(components, file), "utf8")).toContain(
         "Modified from Vercel AI Elements (Apache-2.0); see apps/web/THIRD_PARTY_NOTICES.",
       );
     }
