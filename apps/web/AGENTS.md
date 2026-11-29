@@ -10,10 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Components
 
-- **UI SDK for new components.** Build a component the app lacks on a
-  `@ui-sdk/react/<component>` entry, following
-  `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (resolved from the repository
-  root). Style it with Tailwind classes on the theme tokens in
-  `src/app/globals.css`; the app leaves `@ui-sdk/core/web.css` unimported.
-- **shadcn registry for the chat thread.** `message-scroller` and the other chat
-  items come from `npx shadcn add <item>` into `src/components/ui/`.
+**UI SDK first.** An interactive control, or anything you would give a `role=`,
+is a `@ui-sdk/react/<component>` entry. Read
+`node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (from the repository root)
+before writing one, and copy the shape of `src/components/chat-composer.tsx`.
+The app styles with its own theme tokens and leaves `@ui-sdk/core/web.css`
+unimported.
+
+**shadcn registry for the chat thread only.** Chat-thread items such as
+`message` and `bubble` come from `npx shadcn add <item>` into
+`src/components/ui/`. The Radix-based files already there stay until their
+behavior changes, which moves them to UI SDK.
