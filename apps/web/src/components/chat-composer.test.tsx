@@ -44,11 +44,56 @@ describe("ChatComposer", () => {
     const { onSend, onStop } = renderComposer();
 
     await user.type(editor(), "from the button");
-    await user.click(screen.getByRole("button", { name: "Send message" }));
+    const send = screen.getByRole("button", { name: "Send message" });
+    await user.click(send);
 
     expect(onSend.mock.calls).toEqual([["from the button"]]);
     expect(onStop).not.toHaveBeenCalled();
     expect(editor().textContent).toBe("");
+    expect(document.activeElement).toBe(send);
+  });
+
+  it("sends typed Markdown links verbatim", async () => {
+    const user = userEvent.setup();
+    const { onSend } = renderComposer();
+
+    await user.type(editor(), "See [[@support](https://example.com/support){Enter}");
+
+    expect(onSend.mock.calls).toEqual([["See [@support](https://example.com/support)"]]);
+  });
+
+  it("keeps pasted Markdown visibly editable as plain text and sends it verbatim", async () => {
+    const user = userEvent.setup();
+    const { onSend } = renderComposer();
+    const text = "See [@support](https://example.com/support)";
+
+    await user.click(editor());
+    await user.paste(text);
+
+    expect(editor().textContent).toBe(text);
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    expect(onSend.mock.calls).toEqual([[text]]);
+  });
+
+  it("keeps undo and redo within the current draft after sending", async () => {
+    const user = userEvent.setup();
+    const { onSend } = renderComposer();
+
+    await user.type(editor(), "sent prompt{Enter}");
+    expect(onSend.mock.calls).toEqual([["sent prompt"]]);
+    expect(document.activeElement).toBe(editor());
+
+    await user.keyboard("{Control>}z{/Control}");
+    expect(editor().textContent).toBe("");
+
+    await user.type(editor(), "next");
+    await user.paste(" edit");
+    expect(editor().textContent).toBe("next edit");
+
+    await user.keyboard("{Control>}z{/Control}");
+    expect(editor().textContent).toBe("next");
+    await user.keyboard("{Control>}y{/Control}");
+    expect(editor().textContent).toBe("next edit");
   });
 
   it("keeps the draft when the turn is refused, as while a reply runs", async () => {
