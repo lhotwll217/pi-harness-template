@@ -147,8 +147,8 @@ describe("WorkspaceShell chats", () => {
 
     expect(await within(thread()).findByText("from the CLI")).toBeDefined();
     expect(within(thread()).getByText("A reply is running in this chat.")).toBeDefined();
-    const composer = screen.getByRole("textbox", { name: "Message the agent" }) as HTMLTextAreaElement;
-    expect(composer.disabled).toBe(true);
+    const composer = screen.getByRole("textbox", { name: "Message the agent" });
+    expect(composer.getAttribute("aria-disabled")).toBe("true");
 
     gateway.transcripts.set("c2", { ...gateway.chats[0]!, running: false, messages: [
       { role: "user", text: "from the CLI" },
@@ -157,7 +157,7 @@ describe("WorkspaceShell chats", () => {
     events().emit({ kind: "chat.changed", chatId: "c2" });
 
     expect(await within(thread()).findByText("done")).toBeDefined();
-    expect(composer.disabled).toBe(false);
+    expect(composer.getAttribute("aria-disabled")).toBeNull();
   });
 });
 
