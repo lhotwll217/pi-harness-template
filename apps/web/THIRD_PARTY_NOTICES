@@ -5,11 +5,10 @@ license text follows each section.
 ================================================================================
 AI Elements
 
-src/components/ai-elements/message.tsx and
-src/components/ai-elements/prompt-input.tsx are derived from Vercel's AI
+src/components/message-response.tsx is derived from message.tsx in Vercel's AI
 Elements project (https://github.com/vercel/ai-elements, packages/elements/src)
 at revision 9310a1d3a8ddc881244e7c48ec0f5d215df92e70, by way of Stitcher's
-apps/web, and have been modified.
+apps/web, and has been modified.
 
 Copyright 2023 Vercel, Inc.
 

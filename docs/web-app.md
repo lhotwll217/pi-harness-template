@@ -19,10 +19,13 @@ lives in `apps/web`, outside the harness core
 ([Architecture](architecture.md#harness-core-exclusions)), and holds no harness
 behavior: every action is one Gateway call.
 
-It is cut from Stitcher's `apps/web` (`d55847f`): Next.js 16, the AI SDK's
-`useChat`, AI Elements, and shadcn components. Stitcher's language-learning
-parts stay in Stitcher. The licenses of the AI Elements, shadcn/ui, and Create
-Next App code it carries are in `apps/web/THIRD_PARTY_NOTICES`.
+It is cut from Stitcher's `apps/web` (`d55847f`) and runs on Next.js 16 and the
+AI SDK's `useChat`. Stitcher's language-learning parts stay in Stitcher. The
+chat thread is shadcn's `message-scroller`, `message`, and `bubble`; the
+composer is UI SDK's Token Input (`apps/web/src/components/chat-composer.tsx`);
+replies render as markdown through Streamdown. `apps/web/AGENTS.md` says which
+library a new component builds on. The licenses of the AI Elements, shadcn/ui,
+and Create Next App code the app carries are in `apps/web/THIRD_PARTY_NOTICES`.
 
 ## Start it
 
